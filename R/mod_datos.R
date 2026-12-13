@@ -25,6 +25,7 @@ mod_datos_ui <- function(id) {
                     "Use también los filtros superiores de cada columna y el buscador general.")
         ))
       ),
+      scroll_hint(),
       tags$div(class = "dt-responsive-wrap", DTOutput(ns("tabla")))
     ),
 
@@ -42,7 +43,8 @@ mod_datos_server <- function(id, datos) {
       colnames(d) <- c("Código", unname(NOMBRES[names(OPC)]))
       datatable(d, rownames = FALSE, filter = "top",
                 options = list(pageLength = 10, lengthMenu = c(5, 10, 20, 50, 100),
-                               autoWidth = FALSE, language = DT_ESPANOL))
+                               autoWidth = FALSE, language = DT_ESPANOL,
+                               dom = '<"dt-top"lf><"dt-scroll"t><"dt-bot"ip>'))
     })
   })
 }

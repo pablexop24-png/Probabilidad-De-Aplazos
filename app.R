@@ -63,8 +63,8 @@ ui <- fluidPage(
         })
       ),
       tags$div(style = "display:flex;align-items:center;gap:10px;",
-        tags$a(href = "#sec-registro", class = "nav-cta",
-               icon("edit"), " Registrar Datos"),
+        tags$a(href = "#sec-registro", class = "nav-cta", `aria-label` = "Registrar datos",
+               icon("edit"), tags$span(class = "cta-text", " Registrar Datos")),
         tags$button(id = "navToggle", class = "nav-toggle", type = "button",
                     `aria-label` = "Menú", icon("bars"))
       )

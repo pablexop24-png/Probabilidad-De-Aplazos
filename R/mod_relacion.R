@@ -34,18 +34,18 @@ mod_relacion_ui <- function(id) {
     fluidRow(
       column(6,
         ember_panel(kicker = "CONTEO OBSERVADO", title = "Frecuencias absolutas",
-                    tableOutput(ns("absolutas")))
+                    scroll_hint(), tableOutput(ns("absolutas")))
       ),
       column(6,
         ember_panel(kicker = "DISTRIBUCIÓN CONDICIONAL", title = "Porcentajes por fila (%)",
-                    tableOutput(ns("porcentajes")))
+                    scroll_hint(), tableOutput(ns("porcentajes")))
       )
     ),
 
     fluidRow(
       column(7,
         ember_panel(kicker = "COMPARACIÓN VISUAL", title = "Gráfico de barras apiladas (% por fila)",
-                    plotOutput(ns("grafico"), height = 430))
+                    plotOutput(ns("grafico"), height = "auto"))
       ),
       column(5,
         ember_panel(kicker = "INFERENCIA ESTADÍSTICA", title = "Prueba chi-cuadrado",
@@ -102,41 +102,52 @@ mod_relacion_server <- function(id, datos) {
       a_df(p, total = FALSE)
     }, striped = TRUE, digits = 1)
 
+    # Ancho real del gráfico en el navegador (para adaptarlo al celular)
+    ancho_grafico <- function() {
+      w <- session$clientData[[paste0("output_", session$ns("grafico"), "_width")]]
+      if (is.null(w) || w <= 0) 800 else w
+    }
+
     output$grafico <- renderPlot({
       t <- tabla_cruce()
       rs <- rowSums(t)
       p <- 100 * t / ifelse(rs == 0, 1, rs)
       colores <- paleta(ncol(p))
-      etiquetas <- vapply(rownames(p), function(x) paste(strwrap(x, 12), collapse = "\n"), "")
+      movil <- ancho_grafico() < 560
+      esc <- if (movil) 0.82 else 1
+      etiquetas <- vapply(rownames(p), function(x)
+        paste(strwrap(x, if (movil) 8 else 12), collapse = "\n"), "")
       titulo <- paste(names(dimnames(t))[2], "según", tolower(names(dimnames(t))[1]))
-      titulo_wrap <- paste(strwrap(titulo, 46), collapse = "\n")
+      titulo_wrap <- paste(strwrap(titulo, if (movil) 30 else 46), collapse = "\n")
 
       op <- par(no.readonly = TRUE)
       on.exit({ layout(1); par(op) }, add = TRUE)
 
-      n_col_leg <- min(ncol(p), 4)
-      h_top <- if (ncol(p) > 4) 0.30 else 0.23
+      n_col_leg <- min(ncol(p), if (movil) 2 else 4)
+      h_top <- if (movil) 0.34 else if (ncol(p) > 4) 0.30 else 0.23
       layout(matrix(c(1, 2), nrow = 2), heights = c(h_top, 1 - h_top))
 
       # Panel superior: título + leyenda horizontal (nunca se superpone a las barras)
       par(bg = "transparent", mar = c(0, 0.5, 0.4, 0.5))
       plot.new()
-      text(0.5, 0.82, titulo_wrap, col = "#f3ede4", font = 2, cex = 1.08, adj = c(0.5, 0.5))
+      text(0.5, 0.84, titulo_wrap, col = "#f3ede4", font = 2, cex = 1.08 * esc, adj = c(0.5, 0.5))
       legend("bottom", legend = colnames(p), fill = colores, border = "#17120e",
-             ncol = n_col_leg, bty = "n", cex = 0.86, text.col = "#e2d8cc",
+             ncol = n_col_leg, bty = "n", cex = 0.86 * esc, text.col = "#e2d8cc",
              title = names(dimnames(t))[2], title.col = "#f5b056")
 
       # Panel inferior: barras apiladas al 100% con todas las etiquetas garantizadas
       par(bg = "transparent", fg = "#a89d91", col.axis = "#b6aba0",
-          col.lab = "#e2d8cc", mar = c(5.8, 4.8, 0.8, 1.5))
+          col.lab = "#e2d8cc", mar = if (movil) c(6.2, 3.6, 0.8, 0.6) else c(5.8, 4.8, 0.8, 1.5))
       bp <- barplot(t(p), col = colores, axisnames = FALSE, ylab = "% por fila",
-                    ylim = c(0, 105), las = 1, border = "#17120e")
+                    ylim = c(0, 105), las = 1, border = "#17120e",
+                    cex.axis = esc, cex.lab = esc)
       abline(h = seq(0, 100, 20), col = "#2a221b", lty = "dotted")
       barplot(t(p), col = colores, axisnames = FALSE, border = "#17120e",
               add = TRUE, axes = FALSE)
       text(x = bp, y = -5, labels = etiquetas, xpd = TRUE,
-           adj = c(0.5, 1), col = "#d4cabf", cex = 0.84)
-    }, bg = "transparent", res = 104)
+           adj = c(0.5, 1), col = "#d4cabf", cex = 0.84 * esc)
+    }, bg = "transparent", res = 104,
+       height = function() if (ancho_grafico() < 560) 470 else 430)
 
     output$chi <- renderUI({
       t <- tabla_cruce()

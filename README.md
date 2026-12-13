@@ -8,8 +8,8 @@ La app permite que las personas **respondan la encuesta de 7 preguntas**, guarda
 
 ## 1. Requisitos
 
-- **R 4.1 o superior** (probado con R 4.6.2). Opcional: RStudio.
-- Paquetes: `shiny`, `shinydashboard`, `DT`, `readxl`, `writexl`.
+- **R 4.1 o superior** (probado con R 4.6.2 y `rocker/shiny:4.4.1`). Opcional: RStudio o Docker.
+- Paquetes: `shiny`, `DT`, `readxl`, `writexl`.
 
 Para instalarlos, una sola vez, desde la carpeta del proyecto:
 
@@ -37,6 +37,20 @@ shiny::runApp()
 
 > Para que otras personas de la misma red respondan desde su celular o PC:
 > `shiny::runApp(host = "0.0.0.0", port = 3838)` y que entren a `http://<IP-de-su-PC>:3838`.
+
+### Despliegue en Docker / Render
+
+El proyecto incluye un [`Dockerfile`](Dockerfile) basado en `rocker/shiny:4.4.1` listo para desplegar en **Render** (Web Service con entorno *Docker*):
+
+- Expone el puerto definido por la variable de entorno `PORT` (por defecto `10000`).
+- Para probar el contenedor localmente:
+
+```bash
+docker build -t proyectoproba .
+docker run -p 10000:10000 proyectoproba
+```
+
+> **Nota sobre persistencia en Render (plan gratuito):** el sistema de archivos del contenedor se reinicia en cada deploy o reinicio del servicio, volviendo a los 100 datos de muestra (`data/encuesta100.xlsx`). Antes de redeployar, exporte los registros nuevos desde **Registrar Datos → Exportar a Excel/CSV** o monte un disco persistente en `/app/data`.
 
 ---
 
@@ -76,17 +90,22 @@ Las respuestas válidas de cada columna están en la hoja **Opciones** de cualqu
 
 ---
 
-## 4. Módulos de la aplicación
+## 4. Interfaz y módulos de la aplicación
 
-| # | Pestaña | Qué hace |
+La aplicación está diseñada como una **sola hoja continua (one-page)** con estética oscura y acentos ámbar/naranja, barra de navegación superior fija con indicador de lectura, menú desplegable en celular/tablet y diseño **responsive**:
+
+- En **escritorio**, las tablas, gráficos y paneles se muestran en columnas con navegación lateral por puntos y botón flotante de siguiente sección.
+- En **celular y tablet**, los gráficos de barras cambian automáticamente a barras horizontales para leer categorías largas sin choques, la leyenda del gráfico de pastel se ubica debajo del círculo (evitando superposiciones con los porcentajes), y las tablas tienen desplazamiento horizontal independiente manteniendo visibles el buscador y la paginación.
+
+| # | Apartado | Qué hace |
 |---|---|---|
-| 1 | **Inicio** | Presentación y tarjetas: total de encuestados, materia con más aplazos, % con al menos un aplazo y estudiantes en riesgo alto. |
-| 2 | **Registrar Datos** | Encuesta de 7 preguntas (se guarda en la base) + gestión de la base: importar, eliminar último, quitar todo, restaurar muestra, exportar Excel/CSV. |
-| 3 | **Ver Datos** | Tabla interactiva con buscador por código, filtros por columna y paginación. |
-| 4 | **Estadísticas** | Tabla de frecuencias (f, fr, %, acumulados) y moda por variable, % por materia reprobada y resumen completo. |
-| 5 | **Gráficos** | Barras (frecuencia o %) y pastel por variable; descarga en PNG. |
-| 6 | **Relación de variables** | Tabla de contingencia de 2 variables, % por fila, gráfico apilado y prueba chi-cuadrado. |
-| 7 | **Plan de apoyo** | Recomendaciones automáticas según un umbral (%) y semáforo de riesgo por estudiante (Alto/Medio/Bajo). |
+| 1 | **Inicio** | Hero editorial, tarjetas KPI en vivo (total de encuestados, materia con más aplazos, % con aplazos y riesgo alto) y contexto del estudio. |
+| 2 | **Estadísticas** | Tabla de frecuencias (f, fr, %, acumulados) y moda por variable, ranking de materias reprobadas con barras ámbar y resumen completo desplegable. |
+| 3 | **Gráficos** | Barras (verticales en escritorio, horizontales en celular, frecuencia o %) y pastel con leyenda inferior por variable; descarga en PNG. |
+| 4 | **Relación de variables** | Tabla de contingencia de 2 variables, accesos rápidos a los 3 cruces principales, % por fila, gráfico apilado y prueba chi-cuadrado. |
+| 5 | **Plan de apoyo** | Recomendaciones automáticas según un umbral (%) y semáforo de riesgo por estudiante (Alto/Medio/Bajo). |
+| 6 | **Ver Datos** | Tabla interactiva con buscador por código, filtros por columna y paginación. |
+| 7 | **Registrar Datos** | Encuesta anónima de 7 preguntas (se guarda en la base) + gestión de la base: importar, eliminar último, quitar todo, restaurar muestra, exportar Excel/CSV. |
 
 **Semáforo de riesgo:** +1 punto por cada factor: menos de 3 h de estudio, asistencia < 80 %, preparación previa regular/mala, "falta de base previa" como dificultad. **Bajo** 0–1, **Medio** 2, **Alto** 3–4. Es orientativo, no un diagnóstico.
 
@@ -97,6 +116,7 @@ Las respuestas válidas de cada columna están en la hoja **Opciones** de cualqu
 ```
 proyectoproba/
 ├── app.R                    # Punto de entrada: arma la UI y el servidor con los módulos
+├── Dockerfile               # Imagen Docker (rocker/shiny:4.4.1) para despliegue en Render
 ├── run.R                    # Lanza la app y abre el navegador
 ├── instalar_paquetes.R      # Instala los paquetes necesarios
 ├── README.md

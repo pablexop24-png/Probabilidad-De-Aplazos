@@ -42,6 +42,7 @@ mod_apoyo_ui <- function(id) {
     ember_panel(
       kicker = "DETALLE INDIVIDUAL",
       title = "Perfil orientativo por código de estudiante",
+      scroll_hint(),
       tags$div(class = "dt-responsive-wrap", DTOutput(ns("tablaRiesgo"))),
       tags$span(class = "ember-note",
                 "Puntaje (+1 por factor): menos de 3 h de estudio, asistencia menor al 80 %, ",
@@ -151,6 +152,7 @@ mod_apoyo_server <- function(id, datos) {
       colnames(r) <- c("Código", "Materia reprobada", "Puntaje", "Nivel", "Apoyo sugerido")
       tabla <- datatable(r, rownames = FALSE, filter = "top",
                          options = list(pageLength = 10, autoWidth = FALSE, language = DT_ESPANOL,
+                                        dom = '<"dt-top"lf><"dt-scroll"t><"dt-bot"ip>',
                                         order = list(list(2, "desc"))))
       tabla <- formatStyle(tabla, "Nivel", fontWeight = "bold",
         backgroundColor = styleEqual(

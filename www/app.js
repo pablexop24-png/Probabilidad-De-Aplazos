@@ -38,12 +38,20 @@
       var href = link.getAttribute("href");
       scrollToSection(href);
       if (navLinksWrap) navLinksWrap.classList.remove("open");
+      if (nav) nav.classList.remove("menu-open");
     });
 
     // --- Mobile menu toggle ---
     if (navToggle && navLinksWrap) {
       navToggle.addEventListener("click", function () {
-        navLinksWrap.classList.toggle("open");
+        var open = navLinksWrap.classList.toggle("open");
+        if (nav) nav.classList.toggle("menu-open", open);
+      });
+      document.addEventListener("click", function (e) {
+        if (!navLinksWrap.classList.contains("open")) return;
+        if (nav && nav.contains(e.target)) return;
+        navLinksWrap.classList.remove("open");
+        if (nav) nav.classList.remove("menu-open");
       });
     }
 

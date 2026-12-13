@@ -1644,34 +1644,200 @@ table.dataTable tbody td {
 
 /* =====================================================================
    RESPONSIVE BREAKPOINTS
+   Escritorio > 1120px · Laptop/tablet horizontal 901–1120px ·
+   Tablet 600–900px · Celular < 600px
    ===================================================================== */
+
+/* Las grillas usan minmax(0, 1fr) para que un texto largo nunca
+   ensanche una columna más allá de la pantalla */
+.kpi-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.db-manage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chi-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.survey-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.kpi-value { word-break: normal; overflow-wrap: break-word; hyphens: auto; }
+.kpi-top { gap: 10px; }
+.kpi-label { min-width: 0; }
+
+/* Los botones pueden ocupar dos líneas en lugar de salirse de su tarjeta */
+.db-col .btn,
+.db-col .shiny-download-link {
+  white-space: normal !important;
+  line-height: 1.35 !important;
+}
+.db-col { min-width: 0; }
+.db-col .shiny-input-container { width: 100% !important; max-width: 100%; }
+
+/* Tablas: desplazamiento horizontal dentro de su tarjeta (nunca se cortan) */
+.ember-panel-body .shiny-html-output:has(> table),
+.ember-panel-body .shiny-table-output,
+.dt-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-deep) rgba(255, 255, 255, 0.05);
+}
+.ember-panel-body .shiny-html-output:has(> table)::-webkit-scrollbar,
+.dt-scroll::-webkit-scrollbar { height: 6px; }
+.ember-panel-body .shiny-html-output:has(> table)::-webkit-scrollbar-thumb,
+.dt-scroll::-webkit-scrollbar-thumb { background: var(--accent-deep); border-radius: 3px; }
+.dt-responsive-wrap { width: 100%; max-width: 100%; overflow: visible; }
+.dt-top, .dt-bot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.dt-top::after, .dt-bot::after { display: none; }
+.ember-panel-body table.table { min-width: max-content; }
+.ember-panel-body table.table td,
+.ember-panel-body table.table th { white-space: nowrap; }
+
+.top-nav.menu-open {
+  background: #0b0806;
+  border-bottom-color: var(--border-warm);
+}
+
+/* Aviso "desliza" solo visible en pantallas angostas */
+.scroll-hint { display: none; }
+
+/* Gráficos de R: nunca más anchos que su tarjeta */
+.shiny-plot-output img { max-width: 100%; height: auto; }
+
 @media (max-width: 1120px) {
   .nav-links { gap: 18px; }
-  .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
-  .philosophy-grid { grid-template-columns: 1fr; }
-  .db-manage-grid { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+  .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .philosophy-grid { grid-template-columns: minmax(0, 1fr); }
+  .db-manage-grid { grid-template-columns: minmax(0, 1fr); }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section-dots { display: none; }
+}
+
+/* Tablet: las columnas de Bootstrap (filtros, tablas, gráfico + chi²)
+   pasan a ocupar todo el ancho para que nada quede apretado */
+@media (max-width: 991px) {
+  .page-section .row > [class*="col-sm-"] {
+    width: 100%;
+    float: none;
+  }
 }
 
 @media (max-width: 900px) {
   .nav-toggle { display: inline-flex; }
   .nav-links {
     display: none;
-    position: fixed;
-    top: var(--nav-h);
+    position: absolute;
+    top: 100%;
     left: 0; right: 0;
-    background: rgba(10, 8, 6, 0.97);
+    background: #0b0806;
     border-bottom: 1px solid var(--border-warm);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
     flex-direction: column;
-    padding: 20px 24px;
-    gap: 14px;
+    align-items: flex-start;
+    padding: 18px 24px 22px;
+    gap: 6px;
   }
+  .nav-links li { width: 100%; }
+  .nav-links a { display: block; padding: 10px 2px; font-size: 12.5px; }
+  .nav-links a::after { display: none; }
   .nav-links.open { display: flex; }
   .survey-grid,
   .rec-grid,
   .kpi-grid-3,
-  .var-editorial-list { grid-template-columns: 1fr; }
+  .var-editorial-list { grid-template-columns: minmax(0, 1fr); }
   .survey-card { padding: 26px 22px; }
   .float-next-btn { right: 16px; bottom: 16px; padding: 9px 14px; }
+  .photo-frame img { height: 380px; }
+  .scroll-hint {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin: 0 0 8px;
+  }
+}
+
+/* ----- Celular ----- */
+@media (max-width: 600px) {
+  :root { --nav-h: 62px; }
+  body { font-size: 14px; }
+
+  .top-nav-inner { padding: 0 14px; gap: 10px; }
+  .nav-brand { font-size: 15px; letter-spacing: 0.14em; gap: 8px; }
+  .nav-cta { padding: 9px 11px; }
+  .nav-cta .cta-text { display: none; }
+
+  .section-container { padding: 0 16px; }
+  .page-section { padding: 72px 0 60px; scroll-margin-top: 50px; }
+  .philosophy-band { padding: 64px 0 56px; }
+  .sec-head { margin-bottom: 32px; }
+  .sec-title { font-size: 32px; }
+  .sec-sub { font-size: 13.5px; }
+
+  .hero-stage { padding: calc(var(--nav-h) + 30px) 0 30px; background-position: 70% center; }
+  .hero-title { font-size: 42px; }
+  .hero-sub { font-size: 14px; margin-bottom: 26px; }
+  .hero-actions { flex-direction: column; margin-bottom: 34px; }
+  .hero-actions a { width: 100%; }
+
+  .kpi-grid-4 { gap: 10px; }
+  .kpi-card { padding: 14px 13px; }
+  .kpi-label { font-size: 9px; letter-spacing: 0.1em; }
+  .kpi-icon { font-size: 12px; }
+  .kpi-value { font-size: 24px; }
+  .kpi-value .kpi-sm-text, .kpi-sm-text { font-size: 17px !important; line-height: 1.2; }
+  .kpi-sub { font-size: 11px; }
+
+  .ember-panel-head { padding: 16px 16px 12px; }
+  .ember-panel-body { padding: 16px; }
+  .panel-title { font-size: 21px; }
+  .survey-card { padding: 22px 16px; }
+  .db-col { padding: 18px 16px; }
+  .rec-card { padding: 18px 16px; }
+  .rec-head { flex-direction: column; gap: 8px; }
+
+  .ember-panel-body table.table td,
+  .ember-panel-body table.table th { padding: 9px 8px; font-size: 12.5px; }
+
+  .chi-stat-grid { gap: 8px; }
+  .chi-stat-box { padding: 12px 6px; }
+  .chi-stat-box strong { font-size: 22px; }
+
+  .photo-frame img { height: 300px; }
+  .var-editorial-list li { font-size: 13px; }
+
+  .dt-top, .dt-bot { flex-direction: column; align-items: stretch; gap: 6px; }
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter { float: none; text-align: left; }
+  .dataTables_wrapper .dataTables_filter label { width: 100%; }
+  .dataTables_wrapper .dataTables_filter input { width: 100%; margin-left: 0; margin-top: 4px; }
+  .dataTables_wrapper .dataTables_paginate { float: none; text-align: center; }
+  .dataTables_wrapper .dataTables_info { float: none; text-align: center; }
+
+  /* Botón flotante: solo un círculo con la flecha para no tapar contenido */
+  .float-next-btn {
+    right: 12px;
+    bottom: 14px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .float-next-btn #floatNextLabel { display: none; }
+
+  .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .site-footer { padding: 48px 0 76px; }
+}
+
+@media (max-width: 360px) {
+  .nav-brand { font-size: 13px; letter-spacing: 0.1em; }
+  .hero-title { font-size: 36px; }
+  .kpi-grid-4 { grid-template-columns: minmax(0, 1fr); }
 }

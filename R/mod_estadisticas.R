@@ -27,6 +27,7 @@ mod_estadisticas_ui <- function(id) {
           kicker = "DISTRIBUCIÓN POR VARIABLE",
           title = "Tabla de frecuencias",
           selectInput(ns("variable"), "Seleccione una variable", CHOICES_VAR, width = "100%"),
+          scroll_hint(),
           tableOutput(ns("tablaFrec")),
           uiOutput(ns("modaVar"))
         )

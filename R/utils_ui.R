@@ -51,6 +51,11 @@ ember_panel <- function(..., title = NULL, kicker = NULL, class = "", header_rig
   )
 }
 
+# Aviso que solo aparece en pantallas angostas (CSS .scroll-hint)
+scroll_hint <- function() {
+  tags$p(class = "scroll-hint", icon("arrows-alt-h"), " Desliza la tabla para ver todas las columnas")
+}
+
 # Pie sutil de sección para invitar a seguir bajando al próximo apartado
 section_next_cue <- function(target_id, label) {
   tags$div(
